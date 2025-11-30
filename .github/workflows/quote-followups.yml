@@ -1,0 +1,25 @@
+name: Process Quote Follow-ups
+
+on:
+  schedule:
+    # Runs every hour at the top of the hour
+    - cron: '0 * * * *'
+
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+
+jobs:
+  process-followups:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Process Quote Follow-ups
+        run: |
+          curl -X POST "${{ secrets.VITE_SUPABASE_URL }}/functions/v1/process-quote-followups" \
+            -H "Authorization: Bearer ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
+            -H "Content-Type: application/json" \
+            --fail-with-body
+
+      - name: Check if workflow failed
+        if: failure()
+        run: echo "Quote follow-up processing failed. Check the logs above for details."
